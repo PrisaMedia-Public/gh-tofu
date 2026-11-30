@@ -1,7 +1,7 @@
 # Writer model and state recovery
 
 This document describes gh-tofu 1.13.x — the `oras` backend built on
-[oras-state](https://github.com/vmvarela/oras-state) `v0.2.3`. It states the
+[oras-state](https://github.com/vmvarela/oras-state) `v0.5.1`. It states the
 writer model the backend supports, how to serialize writers outside gh-tofu,
 and how to recover after lock or publication failures.
 
@@ -137,6 +137,12 @@ Quick reference:
 3. `tofu force-unlock <LOCK_ID>`.
 4. If `lock_ttl > 0`, the next writer's `Lock` clears an expired lock by
    itself; with the default `0` it never does.
+5. Workspaces written by releases that shipped oras-state before v0.3.1 can
+   hold a non-canonical `unlocked-` marker, which older builds reject with
+   `unlocked marker tag "…" does not hold a valid unlock marker` and no
+   `force-unlock` can clear. Versions shipping oras-state v0.5.1 or newer
+   repair that marker during `force-unlock`: re-run the command once after
+   upgrading.
 
 Do not force-unlock while a writer is active. The running writer loses its
 lease on the next verification and its state write is refused — you convert a
